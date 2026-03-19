@@ -1,0 +1,37 @@
+server:
+  port: "3000"
+
+app:
+  env: "development"
+
+dd:
+  env: "dev"
+  agent:
+    addr: "localhost:8125"
+  api:
+    key: "YOUR_DATADOG_API_KEY"
+  site: "datadoghq.com"
+  data:
+    streams:
+      enabled: true
+  profiling:
+      enabled: "auto"
+  logs:
+    config:
+      process:
+        collect:
+          all: true
+  apm:
+    addr: "localhost:8126"
+    instrumentation:
+      enabled: true
+      libraries: "go:1"
+    no:
+      local:
+        traffic: true
+    receiver:
+      socket: "/var/run/datadog/apm.socket"
+    dogstatsd:
+      non:
+        local:
+          traffic: true

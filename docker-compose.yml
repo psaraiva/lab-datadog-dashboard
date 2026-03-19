@@ -1,0 +1,52 @@
+services:
+
+  app:
+    build: .
+    container_name: lab-goapp
+    ports:
+      - "3000:3000"
+    environment:
+      SERVER_PORT: "3000"                  # → server.port
+      DD_AGENT_ADDR: "datadog-agent:8125"  # → dd.agent.addr
+      DD_APM_ADDR: "datadog-agent:8126"    # → dd.apm.addr
+      APP_ENV: "dev"                       # → app.env
+    depends_on:
+      datadog-agent:
+        condition: service_healthy
+    networks:
+      - monitoring
+    restart: unless-stopped
+
+  datadog-agent:
+    image: gcr.io/datadoghq/agent:7
+    container_name: lab-dd-agent
+    environment:
+      DD_API_KEY: "YOUR_DATADOG_API_KEY"
+      DD_SITE: "datadoghq.com"
+      DD_DOGSTATSD_NON_LOCAL_TRAFFIC: "true"
+      DD_DOGSTATSD_PORT: "8125"
+      DD_APM_ENABLED: "true"
+      DD_APM_NON_LOCAL_TRAFFIC: "true"
+      DD_LOGS_ENABLED: "true"
+      DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL: "true"
+      DD_PROCESS_AGENT_ENABLED: "false"
+    ports:
+      - "8125:8125/udp"
+      - "8126:8126/tcp"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /proc/:/host/proc/:ro
+      - /sys/fs/cgroup/:/host/sys/fs/cgroup:ro
+    healthcheck:
+      test: ["CMD", "agent", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - monitoring
+    restart: unless-stopped
+
+networks:
+  monitoring:
+    driver: bridge

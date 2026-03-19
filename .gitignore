@@ -1,0 +1,17 @@
+# Binaries
+bin/
+*.exe
+
+# Test artifacts
+coverage.out
+coverage.html
+
+# Environment variables (sensitive data)
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+*.swp
+*.swo

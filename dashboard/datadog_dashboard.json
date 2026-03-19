@@ -1,0 +1,702 @@
+{
+  "title": "Go Lab — API Metrics",
+  "description": "Monitoramento de requisições HTTP da aplicação e chamadas à API externa",
+  "layout_type": "ordered",
+  "reflow_type": "fixed",
+  "tags": [],
+  "widgets": [
+
+    {
+      "definition": {
+        "type": "note",
+        "content": "## Contador de Requisições HTTP por Código de Status",
+        "background_color": "blue",
+        "font_size": "14",
+        "text_align": "left",
+        "vertical_align": "top",
+        "show_tick": false,
+        "has_padding": true
+      },
+      "layout": { "x": 0, "y": 0, "width": 12, "height": 1 }
+    },
+
+    {
+      "definition": {
+        "title": "Requisições por Status Code (série temporal)",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:golab.http.request.count{*} by {status_code}.as_count()"
+              }
+            ],
+            "response_format": "timeseries",
+            "display_type": "bars",
+            "style": { "palette": "dog_classic" }
+          }
+        ],
+        "yaxis": { "include_zero": true },
+        "show_legend": true,
+        "legend_layout": "auto"
+      },
+      "layout": { "x": 0, "y": 1, "width": 8, "height": 3 }
+    },
+
+    {
+      "definition": {
+        "title": "Top Códigos de Status HTTP",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "toplist",
+        "requests": [
+          {
+            "formulas": [
+              {
+                "formula": "query1",
+                "limit": { "count": 10, "order": "desc" }
+              }
+            ],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:golab.http.request.count{*} by {status_code}.as_count()",
+                "aggregator": "sum"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ]
+      },
+      "layout": { "x": 8, "y": 1, "width": 4, "height": 3 }
+    },
+
+    {
+      "definition": {
+        "title": "Total 2xx",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:golab.http.request.count{status_code:200}.as_count()",
+                "aggregator": "sum"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "autoscale": true,
+        "precision": 0
+      },
+      "layout": { "x": 0, "y": 4, "width": 2, "height": 2 }
+    },
+
+    {
+      "definition": {
+        "title": "Total 4xx",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:golab.http.request.count{status_code:422}.as_count()",
+                "aggregator": "sum"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "autoscale": true,
+        "precision": 0
+      },
+      "layout": { "x": 2, "y": 4, "width": 2, "height": 2 }
+    },
+
+    {
+      "definition": {
+        "title": "Total 5xx",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:golab.http.request.count{status_code:502}.as_count()",
+                "aggregator": "sum"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "autoscale": true,
+        "precision": 0
+      },
+      "layout": { "x": 4, "y": 4, "width": 2, "height": 2 }
+    },
+
+    {
+      "definition": {
+        "type": "note",
+        "content": "## Latência das Requisições — HTTP 200 OK",
+        "background_color": "green",
+        "font_size": "14",
+        "text_align": "left",
+        "vertical_align": "top",
+        "show_tick": false,
+        "has_padding": true
+      },
+      "layout": { "x": 0, "y": 6, "width": 12, "height": 1 }
+    },
+
+    {
+      "definition": {
+        "title": "Latência HTTP 200 — Avg e p95 (ms)",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "avg_latency", "alias": "avg (ms)" }],
+            "queries": [
+              {
+                "name": "avg_latency",
+                "data_source": "metrics",
+                "query": "avg:golab.http.request.latency.avg{status_code:200}"
+              }
+            ],
+            "response_format": "timeseries",
+            "display_type": "line",
+            "style": { "palette": "green", "line_width": "normal" }
+          },
+          {
+            "formulas": [{ "formula": "p95_latency", "alias": "p95 (ms)" }],
+            "queries": [
+              {
+                "name": "p95_latency",
+                "data_source": "metrics",
+                "query": "avg:golab.http.request.latency.95percentile{status_code:200}"
+              }
+            ],
+            "response_format": "timeseries",
+            "display_type": "line",
+            "style": { "palette": "warm", "line_width": "thin" }
+          }
+        ],
+        "yaxis": { "include_zero": true, "min": "0" },
+        "markers": [
+          {
+            "value": "y = 100",
+            "display_type": "warning dashed",
+            "label": "100ms"
+          }
+        ],
+        "show_legend": true,
+        "legend_layout": "auto"
+      },
+      "layout": { "x": 0, "y": 7, "width": 8, "height": 3 }
+    },
+
+    {
+      "definition": {
+        "title": "Latência Avg — 200 OK",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [
+              {
+                "formula": "query1",
+                "number_format": { "unit": { "type": "canonical_unit", "unit_name": "millisecond" } }
+              }
+            ],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:golab.http.request.latency.avg{status_code:200}",
+                "aggregator": "avg"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "autoscale": true,
+        "precision": 2
+      },
+      "layout": { "x": 8, "y": 7, "width": 2, "height": 1 }
+    },
+
+    {
+      "definition": {
+        "title": "Latência p95 — 200 OK",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [
+              {
+                "formula": "query1",
+                "number_format": { "unit": { "type": "canonical_unit", "unit_name": "millisecond" } }
+              }
+            ],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:golab.http.request.latency.95percentile{status_code:200}",
+                "aggregator": "avg"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "autoscale": true,
+        "precision": 2
+      },
+      "layout": { "x": 10, "y": 7, "width": 2, "height": 1 }
+    },
+
+    {
+      "definition": {
+        "title": "Latência p95 por Path — 200 OK",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "toplist",
+        "requests": [
+          {
+            "formulas": [
+              {
+                "formula": "query1",
+                "limit": { "count": 10, "order": "desc" }
+              }
+            ],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:golab.http.request.latency.95percentile{status_code:200} by {path}",
+                "aggregator": "avg"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ]
+      },
+      "layout": { "x": 8, "y": 8, "width": 4, "height": 2 }
+    },
+
+    {
+      "definition": {
+        "type": "note",
+        "content": "## Chamadas à API Externa\nContadores agrupados por código de status retornado pela API externa simulada.",
+        "background_color": "purple",
+        "font_size": "14",
+        "text_align": "left",
+        "vertical_align": "top",
+        "show_tick": false,
+        "has_padding": true
+      },
+      "layout": { "x": 0, "y": 10, "width": 12, "height": 1 }
+    },
+
+    {
+      "definition": {
+        "title": "Chamadas API Externa por Status Code (série temporal)",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:golab.external.api.request.count{*} by {status_code}.as_count()"
+              }
+            ],
+            "response_format": "timeseries",
+            "display_type": "bars",
+            "style": { "palette": "purple" }
+          }
+        ],
+        "yaxis": { "include_zero": true },
+        "show_legend": true,
+        "legend_layout": "auto"
+      },
+      "layout": { "x": 0, "y": 11, "width": 8, "height": 3 }
+    },
+
+    {
+      "definition": {
+        "title": "Distribuição Status API Externa (%)",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "sunburst",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:golab.external.api.request.count{*} by {status_code}.as_count()"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ]
+      },
+      "layout": { "x": 8, "y": 11, "width": 4, "height": 3 }
+    },
+
+    {
+      "definition": {
+        "title": "Ext — 200 OK",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:golab.external.api.request.count{status_code:200}.as_count()",
+                "aggregator": "sum"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "autoscale": true,
+        "precision": 0
+      },
+      "layout": { "x": 0, "y": 14, "width": 2, "height": 2 }
+    },
+
+    {
+      "definition": {
+        "title": "Ext — 400 Bad Request",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:golab.external.api.request.count{status_code:400}.as_count()",
+                "aggregator": "sum"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "autoscale": true,
+        "precision": 0
+      },
+      "layout": { "x": 2, "y": 14, "width": 2, "height": 2 }
+    },
+
+    {
+      "definition": {
+        "title": "Ext — 500 Error",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:golab.external.api.request.count{status_code:500}.as_count()",
+                "aggregator": "sum"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "autoscale": true,
+        "precision": 0
+      },
+      "layout": { "x": 4, "y": 14, "width": 2, "height": 2 }
+    },
+
+    {
+      "definition": {
+        "title": "Taxa de Erro API Externa (%)",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [
+              {
+                "formula": "100 * ((q_500 + q_400) / q_total)",
+                "number_format": { "unit": { "type": "canonical_unit", "unit_name": "percent" } }
+              }
+            ],
+            "queries": [
+              {
+                "name": "q_500",
+                "data_source": "metrics",
+                "query": "sum:golab.external.api.request.count{status_code:500}.as_count()",
+                "aggregator": "sum"
+              },
+              {
+                "name": "q_400",
+                "data_source": "metrics",
+                "query": "sum:golab.external.api.request.count{status_code:400}.as_count()",
+                "aggregator": "sum"
+              },
+              {
+                "name": "q_total",
+                "data_source": "metrics",
+                "query": "sum:golab.external.api.request.count{*}.as_count()",
+                "aggregator": "sum"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "autoscale": true,
+        "precision": 1
+      },
+      "layout": { "x": 6, "y": 14, "width": 3, "height": 2 }
+    },
+
+    {
+      "definition": {
+        "type": "note",
+        "content": "## APM — Traces e Spans",
+        "background_color": "orange",
+        "font_size": "14",
+        "text_align": "left",
+        "vertical_align": "top",
+        "show_tick": false,
+        "has_padding": true
+      },
+      "layout": { "x": 0, "y": 16, "width": 12, "height": 1 }
+    },
+
+    {
+      "definition": {
+        "title": "Latência por Path — avg e p95 (ms)",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1", "alias": "avg (ms)" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:golab.http.request.latency.avg{*} by {path}"
+              }
+            ],
+            "response_format": "timeseries",
+            "display_type": "line",
+            "style": { "palette": "orange", "line_width": "normal" }
+          },
+          {
+            "formulas": [{ "formula": "query2", "alias": "p95 (ms)" }],
+            "queries": [
+              {
+                "name": "query2",
+                "data_source": "metrics",
+                "query": "avg:golab.http.request.latency.95percentile{*} by {path}"
+              }
+            ],
+            "response_format": "timeseries",
+            "display_type": "line",
+            "style": { "palette": "red", "line_width": "thin" }
+          }
+        ],
+        "yaxis": { "include_zero": true },
+        "show_legend": true,
+        "legend_layout": "auto"
+      },
+      "layout": { "x": 0, "y": 17, "width": 8, "height": 3 }
+    },
+
+    {
+      "definition": {
+        "title": "Latência p95 — /api/external",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:golab.http.request.latency.95percentile{path:/api/external}",
+                "aggregator": "avg"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "autoscale": true,
+        "precision": 2
+      },
+      "layout": { "x": 8, "y": 17, "width": 2, "height": 1 }
+    },
+
+    {
+      "definition": {
+        "title": "Taxa de Erro HTTP (%)",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [
+              {
+                "formula": "100 * ((q_422 + q_502) / q_total)",
+                "number_format": { "unit": { "type": "canonical_unit", "unit_name": "percent" } }
+              }
+            ],
+            "queries": [
+              {
+                "name": "q_422",
+                "data_source": "metrics",
+                "query": "sum:golab.http.request.count{status_code:422}.as_count()",
+                "aggregator": "sum"
+              },
+              {
+                "name": "q_502",
+                "data_source": "metrics",
+                "query": "sum:golab.http.request.count{status_code:502}.as_count()",
+                "aggregator": "sum"
+              },
+              {
+                "name": "q_total",
+                "data_source": "metrics",
+                "query": "sum:golab.http.request.count{*}.as_count()",
+                "aggregator": "sum"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "autoscale": true,
+        "precision": 1
+      },
+      "layout": { "x": 10, "y": 17, "width": 2, "height": 1 }
+    },
+
+    {
+      "definition": {
+        "title": "Top Paths mais Lentos — p95 (ms)",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "toplist",
+        "requests": [
+          {
+            "formulas": [
+              {
+                "formula": "query1",
+                "limit": { "count": 10, "order": "desc" }
+              }
+            ],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:golab.http.request.latency.95percentile{*} by {path}",
+                "aggregator": "avg"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ]
+      },
+      "layout": { "x": 8, "y": 18, "width": 4, "height": 2 }
+    },
+
+    {
+      "definition": {
+        "title": "Visão Geral do Serviço — lab-datadog-dashboard",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "trace_service",
+        "env": "dev",
+        "service": "lab-datadog-dashboard",
+        "span_name": "http.request",
+        "show_hits": true,
+        "show_errors": true,
+        "show_latency": true,
+        "show_breakdown": true,
+        "show_distribution": true,
+        "show_resource_list": true,
+        "size_format": "large",
+        "display_format": "three_column"
+      },
+      "layout": { "x": 0, "y": 20, "width": 12, "height": 8 }
+    },
+
+    {
+      "definition": {
+        "title": "Visão Geral do Serviço — Sabotage",
+        "title_size": "16",
+        "title_align": "left",
+        "type": "trace_service",
+        "env": "dev",
+        "service": "Sabotage",
+        "span_name": "sabotage.call",
+        "show_hits": true,
+        "show_errors": true,
+        "show_latency": true,
+        "show_breakdown": true,
+        "show_distribution": true,
+        "show_resource_list": true,
+        "size_format": "large",
+        "display_format": "three_column"
+      },
+      "layout": { "x": 0, "y": 28, "width": 12, "height": 8 }
+    }
+
+  ],
+  "template_variables": [
+    {
+      "name": "env",
+      "prefix": "env",
+      "available_values": [],
+      "default": "*"
+    }
+  ],
+  "notify_list": []
+}
